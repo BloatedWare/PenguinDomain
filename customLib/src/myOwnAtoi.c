@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <stdbool.h>
 
 int asciiToInteger(const char* str) {
@@ -30,15 +29,4 @@ int asciiToInteger(const char* str) {
     }
     
     return (isNegative)? -number : number; 
-}
-
-int main() {
-
-    int convertedString;
-    char* numberString = "  -29434";
-
-    convertedString = asciiToInteger(numberString);
-    printf("converted string is: %d\n", convertedString);
-
-    return 0;
 }
