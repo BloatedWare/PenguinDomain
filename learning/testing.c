@@ -1,18 +1,14 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "myUtils.h"
 
 int main() {
 
-    int number;
-    char asciiNum[11];
+    char* str = getString("Enter something: ");
+    printf("[%s]\n", str);
 
 
-    printf("Enter a number: ");
-    scanf(" %s", asciiNum);
-    number = asciiToInteger(asciiNum);
-    
-    printf("Enter number is: %d\n", number);
-    
+    free(str);
     
     return 0;
 }
