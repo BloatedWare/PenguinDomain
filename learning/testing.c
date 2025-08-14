@@ -6,8 +6,8 @@
 
 int main() {
 
-    int num = getInt("Enter a number: ", NULL);
-    printf("%d\n", num);
+    char* number = getString("Enter a number: ");
+    printf("%s\n", isNumber(number)? "true" : "false");
     
     return 0;
 }

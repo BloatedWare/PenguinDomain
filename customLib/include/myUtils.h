@@ -6,6 +6,7 @@
 
 char* getString(const char* prompt);
 bool isDigit(char digit);
+bool isNumber(const char* string);
 bool isInteger(const char* string);
 int getInt(const char* prompt, const char* warningMessage);
 int asciiToInteger(const char* str);

@@ -31,7 +31,6 @@ char* getString(const char* prompt) {
             if(buffer == NULL) {
                 exit(ALLOCATION_FAILED);
             }
-
         }
 
         buffer[usedBufferSize++] = c;    
@@ -51,11 +50,40 @@ char* getString(const char* prompt) {
 }
 
 
-//Dealing with Integers
+
+//MARK: Numbers
+
 bool isDigit(char digit) {
 
     if(digit < '0' || digit > '9') return false;
     return true;
+}
+
+bool isNumber(const char* string) {
+    if(string == NULL) return false;
+    while(*string == ' ') ++string;//skip spaces
+    if(*string == '+' || *string == '-') ++string;//skip if first non space character is (+/-)
+
+    do {//first check will see if it's \0 after (+/-)
+        if(*string == '.') {
+            ++string;//move after first dot
+    
+            //checks if after dot everything is a valid integer
+            do {//first check is to see if at least the first character is a digit (handles \0 as well)
+            
+                if(!isDigit(*string)) return false;
+                ++string;
+    
+            } while(*string != '\0');
+    
+        } else if(isDigit(*string)) {
+            ++string;
+        } else {
+            return false;
+        }
+    } while(*string != '\0');
+    return true;
+
 }
 
 
@@ -78,28 +106,6 @@ bool isInteger(const char* string) {
     } while(*string != '\0');
 
     return true;
-}
-
-
-//getInt(prompt)
-int getInt(const char* prompt, const char* warningMessage) {
-
-    char *userInput = NULL;
-    int number = 0;
-    while(1) {
-        
-        userInput = getString(prompt);
-        
-        if(isInteger(userInput)) break;
-        if(warningMessage == NULL) break;//only loops if warningMessage != NULL && we still didn't get an integer input
-        printf("%s", warningMessage);
-        free(userInput);
-    }
-    
-    number = asciiToInteger(userInput);
-    //do not forget TO FREE!!!!
-    free(userInput);
-    return number;
 }
 
 
@@ -131,4 +137,26 @@ int asciiToInteger(const char* str) {
     }
     
     return (isNegative)? -number : number; 
+}
+
+
+//getInt(prompt)
+int getInt(const char* prompt, const char* warningMessage) {
+
+    char *userInput = NULL;
+    int number = 0;
+    while(1) {
+        
+        userInput = getString(prompt);
+        
+        if(isInteger(userInput)) break;
+        if(warningMessage == NULL) break;//only loops if warningMessage != NULL && we still didn't get an integer input
+        printf("%s", warningMessage);
+        free(userInput);
+    }
+    
+    number = asciiToInteger(userInput);
+    //do not forget TO FREE!!!!
+    free(userInput);
+    return number;
 }
