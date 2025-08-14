@@ -2,8 +2,13 @@
 #ifndef MY_UTILS_H
 #define MY_UTILS_H 
 
-int asciiToInteger(const char* str);
+#include <stdbool.h>
+
 char* getString(const char* prompt);
+bool isDigit(char digit);
+bool isInteger(const char* string);
+int getInt(const char* prompt, const char* warningMessage);
+int asciiToInteger(const char* str);
 
 
 #endif
