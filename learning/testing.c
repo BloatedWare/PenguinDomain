@@ -1,13 +1,16 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include "myUtils.h"
-#include <stdbool.h>
-#include <string.h>
+//#include <string.h>
+
+#define NULL_PTR -2
 
 int main() {
-
-    char* number = getString("Enter a number: ");
-    printf("%s\n", isNumber(number)? "true" : "false");
     
+    char* string = getString("Enter a number: ");
+    double number = asciiToDouble(string);
+    printf("number=        %.14lf\n", number);
+
     return 0;
 }

@@ -10,6 +10,7 @@ bool isNumber(const char* string);
 bool isInteger(const char* string);
 int getInt(const char* prompt, const char* warningMessage);
 int asciiToInteger(const char* str);
+double asciiToDouble(const char* string);
 
 
 #endif

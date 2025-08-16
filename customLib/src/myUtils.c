@@ -160,3 +160,48 @@ int getInt(const char* prompt, const char* warningMessage) {
     free(userInput);
     return number;
 }
+
+
+double asciiToDouble(const char* string) {
+    if(string == NULL) return 0.0;
+    double divider = 10;
+    double fractionalPart = 0, number = 0;
+    int decimalPart = 0;
+    bool isNegative = false;
+
+    //skip spaces
+    while(*string == ' ') ++string;
+
+    switch(*string) {
+        case '-':
+            isNegative = true;
+        case '+':
+            ++string;
+            break;
+    }
+
+    while(*string != '\0') {
+        
+        //fraction handler
+        if(*string == '.') {
+            ++string;
+            do {
+                if(!isDigit(*string)) return 0.0;
+                fractionalPart += (*string - '0') / divider; //ASCII(0) + digit = ASCII(digit)
+                divider *= 10;
+                ++string;
+            } while(*string != '\0');
+            break;//exit out of the outer loop to return final result
+        }
+
+        //decimal handler
+        if(!isDigit(*string)) return 0.0; 
+        decimalPart = decimalPart*10 + (*string - '0'); //ASCII(0) + digit = ASCII(digit)
+        ++string;
+
+    }
+    
+    number = decimalPart + fractionalPart;
+    return (isNegative)? -number : number;
+    
+}
