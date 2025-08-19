@@ -38,15 +38,22 @@ int main() {
     ////EDIT: NOT ANYMORE!!
 
     //Round settings
-    max = getInt("Set the upper limit (MAX) you want: ", "Please Enter a valid whole number\n");
+    while(1) {
+        max = getInt("Set the upper limit (MAX > 0) you want: ", "Please Enter a valid whole number\n");
+        
+        if(max > 0) break;
+        printf("MAX must be strictly positive!\n");
+    }
 
     while(1) {
-        min = getInt("Set the lower limit (min) you want: ", "Please Enter a valid whole number\n");
+        min = getInt("Set the lower limit (min >= 0) you want: ", "Please Enter a valid whole number\n");
 
-        if(max > min) {
-            break;
-        }
-        printf("the smallest value (min) needs to be STRITCLY LESS than the (MAX) value!\n");
+        if(min < 0) {
+            printf("the (min) value needs to be POSITIVE (0 included)!\n");
+            continue;
+        } 
+        if(max > min) break;
+        printf("the (min) value needs to be STRITCLY LESS than the (MAX) value!\n");
     };
 
     attempsLeft = getInt("How many attemps would you like to have ?\n=> ", "Please Enter a valid whole number\n");
@@ -102,3 +109,4 @@ int main() {
 
     return 0;
 }
+
