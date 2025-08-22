@@ -4,6 +4,7 @@
 
 #include <stdbool.h>
 
+void inputDevour();
 char* getString(const char* prompt);
 bool isDigit(char digit);
 bool isNumber(const char* string);

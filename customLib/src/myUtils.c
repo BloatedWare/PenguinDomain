@@ -10,6 +10,16 @@
 #define BUFFER_SIZE_INCREMENT 1024
 
 
+/* requests for input if the input buffer is empty and then EATS it and sends it to the void
+ * if there happens to be anything in the input buffer it EATS that and sends it to the void
+ * to be added to myUtils.c
+ */
+void inputDevour() {//EOF in case we use EOF for files in the future or we send with a signal
+    int c;
+    while((c =getchar()) != '\n' && c != EOF);
+}
+
+
 // remember to free returned pointer
 char* getString(const char* prompt) {
 

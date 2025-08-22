@@ -15,7 +15,7 @@ int main() {
     
     //eat any character
     getchar();
-    fflush(stdout);
+    inputDevour();
    
     MENU:
     choice = getInt("1- Play.\n2- Exit the game.\nchoice: ", "Invalid choice!\n");

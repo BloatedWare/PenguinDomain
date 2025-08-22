@@ -5,13 +5,13 @@
 #include <time.h>
 #include "myUtils.h"
 
-#define UPPER_LIMIT 50
+#define NORMAL_AMOUNT_OF_ROUNDS 20
 
-enum Choice{
+enum Choice {
+    INVALID_CHOICE = -1,
     ROCK,
     PAPER,
-    SCISSORS,
-    INVALID_CHOICE = -1
+    SCISSORS
 };
 
 enum Result {
@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
         if(numberOfRounds <= 0) {
             printf("Number of rounds MUST be STRICTLY POSITIVE!!\n");
             continue;
-        } else if(numberOfRounds > UPPER_LIMIT) {
+        } else if(numberOfRounds > NORMAL_AMOUNT_OF_ROUNDS) {
 
             printf("isn't that too much ?\n");
 
@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         enum Choice computerChoice = (enum Choice)(rand() % 3); //generate computer choice
         enum Result outcome = getResult(yourChoice, computerChoice);
         printf("Computer chose: %s\n", (computerChoice == ROCK)? "ROCK" : (computerChoice == PAPER)? "PAPER" : "SCISSORS");
-        printf("Result: %s!\n", (outcome == WIN)? (yourScore += 1, "YOU WIN") : (outcome == TIE)? "YOU TIED" : (computerScore += 1, "YOU LOSE"));
+        printf("Result: %s!\n", (outcome == WIN)? (++yourScore, "YOU WIN") : (outcome == TIE)? "YOU TIED" : (++computerScore, "YOU LOSE"));
         
         ++roundCounter;
         --numberOfRounds;
