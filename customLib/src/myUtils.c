@@ -215,3 +215,8 @@ double asciiToDouble(const char* string) {
     return (isNegative)? -number : number;
     
 }
+
+int getRandInt(int min, int max) {
+    int randomInt = min + (rand() % (max - min + 1));
+    return randomInt;
+}
