@@ -1,5 +1,11 @@
-Insipired by Haytam
+# TODO
+## Insipired by Haytam
 
+
+testing math notation
+$\binom{1}{2}$ 
+
+$\frac{\binom{n}{k}}{3}$ 
 
 create game in c:
     wordle 

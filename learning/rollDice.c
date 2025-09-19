@@ -35,19 +35,14 @@ Settings appliedSettings = {.roundFee= ROUND_FEE, .prizeMoney= PRIZE_MONEY, .sta
 void welcomePrompt();
 void goodbyePrompt();
 void howToPlay();
-int rollDice();
+int rollDie();
 void settingsMenu();
-
+void displaySettings();
 
 //MARK:PARAMAIN FUNCTIONS
 
 
-void resetSettings() {
-    //set all the values to default
-    currentSettings.startingMoney = STARTING_MONEY;
-    currentSettings.roundFee = ROUND_FEE;
-    currentSettings.prizeMoney = PRIZE_MONEY;
-}
+void resetSettings();
 
 //TODO: create setSettings for future custom settings
 
@@ -59,9 +54,9 @@ void playGame() {
     GAME_STATS:
     //Game stats
     printf("\n==============================================================================================\n");
-    printf("Current money: %d                                      Round fee: %d\n", player.currentMoney, currentSettings.roundFee);
-    printf("Prize to be had: %d\n", currentSettings.prizeMoney);
-    printf("\n==============================================================================================\n");
+    printf("Current money: %d$                                      Round fee: %d$\n", player.currentMoney, currentSettings.roundFee);
+    printf("Prize to be had: %d$\n", currentSettings.prizeMoney);
+    printf("==============================================================================================\n\n");
 
 
     ROUND_MENU:
@@ -80,11 +75,6 @@ void playGame() {
             break;
     }
 
-    //ask player to roll dice at the cost of roundFee or quit -> main menu
-    //if player runs out of money, then display you're too broke, and tell them to leave
-
-
-
     //GAMEPLAY
     if(player.currentMoney < currentSettings.roundFee) {
         printf("\n!!!!Insufficient funds!!!!\n\n");
@@ -93,15 +83,14 @@ void playGame() {
 
     player.currentMoney -= currentSettings.roundFee;
 
-    die1 = rollDice();
-    die2 = rollDice();
+    die1 = rollDie();
+    die2 = rollDie();
 
-    printf("Rolled dice!\n");
-    //TODO: print a rolling prompt!
+    printf("Rolling dice...\n");
     printf("Die1: %d | Die2: %d\n", die1, die2);
 
     if(die1 == die2) {
-        printf("You've got a pair!!!\nYou've won %d!\n", currentSettings.prizeMoney);
+        printf("You've got a PAIR!!!\nYou've won %d!\n", currentSettings.prizeMoney);
         player.currentMoney += currentSettings.prizeMoney;
     } else {
         printf("You've lost!\n");
@@ -111,7 +100,7 @@ void playGame() {
 }
 
 
-
+//TODO: appliedSettings -> nextSessionSettings
 //MARK: MAIN_START
 int main(int argc, char** arv) {
     srand(time(NULL));
@@ -150,8 +139,7 @@ int main(int argc, char** arv) {
             break;
 
         case 4://Settings
-            printf("To implement Settings later\n");
-            //TODO: implement settingsMenu();
+            settingsMenu();
             goto MAIN_MENU;
             break;
         case 5:
@@ -290,6 +278,7 @@ void goodbyePrompt() {
     sleep(1);
     printf("\r                     \r\nGoodbye!\n");
 }
+                          
 
 
 void howToPlay() {
@@ -303,11 +292,54 @@ void howToPlay() {
     printf("\n");
 }
 
-
-int rollDice() {
+int rollDie() {
     return getRandInt(1,6);
 }
 
+void resetSettings() {
+    //set all the values to default
+    currentSettings.startingMoney = STARTING_MONEY;
+    currentSettings.roundFee = ROUND_FEE;
+    currentSettings.prizeMoney = PRIZE_MONEY;
+}
+
 void settingsMenu() {
-    //to implement later
+    
+    printf("\n===================================================================================\n");
+    int choice;
+    
+    displaySettings();
+    while(1) {
+        SETTINGS_MENU:
+        choice = getInt("1-Edit settings\n2-Undo changes\n3-Revert to current session settings\n4-Restore to default\n5-Save and exit\n=> ","\nInvalid choice!\n\n");
+        
+        switch (choice) {
+            case 1://Edit
+                printf("\nEditing\n");
+                break;
+            case 2://Undo
+                printf("\nEverything undone!\n");    
+                break;
+
+            case 3://Revert to current playthrough's setting (to default if no previous session is found)
+                printf("\nSettings are now the same as currently played session!\n");
+                break;
+                
+            case 4:// Restore to default
+                printf("\nDefault settings applied! (not implemented yet!)\n");
+                break;
+            case 5://Apply and Exit settings
+                return;//to main menu
+            default:
+                printf("\nInvalid choice!\n");
+                break;
+        }
+        printf("\n");
+    }
+
+}
+
+//display appliedSettings
+void displaySettings() {
+    
 }

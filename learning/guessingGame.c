@@ -14,7 +14,6 @@ int main() {
     printf("WELCOOME!\nThis is a guessing game where you have to guess a number between 2 values [min, MAX].\nPress ENTER to continue...\n");
     
     //eat any character
-    getchar();
     inputDevour();
    
     MENU:
