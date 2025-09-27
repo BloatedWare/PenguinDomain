@@ -6,9 +6,20 @@
 #include <stdbool.h>
 
 #define PI 3.141592653589793
+//oab_height 8
+//oab_width 19
+
+struct Font {
+    int letter_height;
+    int letter_width;
+    char** letters;//will be dynamic, since i want the size to be font dependant
+};
+
+void init_font(struct Font* f, int letter_height, int letter_width, FILE* font_file);//give it the adress to fill
+void close_font(struct Font* f);//to free the font later
 
 void draw_rectangle(int start_row, int start_col, int end_row, int end_col);
-void draw_cicle(int center_row, int center_col, int radius);
+void draw_circle(int center_row, int center_col, int radius);
 void draw_line(int start_row, int start_col, int end_row, int end_col);
 
 int main(int argc, char** argv) {
@@ -54,7 +65,7 @@ void draw_rectangle(int start_row, int start_col, int end_row, int end_col) {
 }
 
 
-void draw_cicle(int centers_row, int centers_col, int radius)  {
+void draw_circle(int centers_row, int centers_col, int radius)  {
     int center_x, center_y;
     center_x = centers_col;
     center_y = centers_row;

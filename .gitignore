@@ -1,2 +1,4 @@
 /bin/
 *.txt
+!experimental/fonts/*.txt
+.vscode
