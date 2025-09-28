@@ -1,0 +1,147 @@
+#include <stdio.h>
+#include "ascii_utils.h"
+
+char* read_file(const char* path) {
+    if(path == NULL) return NULL;
+    
+    size_t file_size = 0, read_bytes = 0;
+    FILE* fptr;
+    char *buffer;
+    
+    
+    fptr = fopen(path, "r");
+    if(fptr == NULL) {
+        return NULL;
+    }
+
+    if (fseek(fptr, 0, SEEK_END) == -1) {
+        fclose(fptr);
+        return NULL;
+    }
+
+    file_size = (size_t)ftell(fptr); /*
+    typecasting here feels dumb, but apparently since ftell returns offset 
+    (can be negative and they say typecast to size_t)  ¯\_(ツ)_/¯\
+    */
+    if(fseek(fptr, 0, SEEK_SET) == -1) {//reset cursor to start (this was the source of the bug) forgor!
+        fclose(fptr);
+        return NULL;
+    }
+    buffer = (char*)malloc(sizeof(char)*(file_size+1));
+    if(buffer == NULL) {
+        fclose(fptr);
+        return NULL;
+    }
+
+    read_bytes = fread(buffer, 1, file_size, fptr);
+    if(read_bytes < file_size) {
+        free(buffer);//don't forget to not memory leak
+        fclose(fptr);
+        return NULL;
+    }
+    buffer[file_size] = '\0';
+    fclose(fptr);
+    return buffer;
+}
+
+bool init_font(struct Font* f, const char* font_file_path) {
+    char* font_file = read_file(font_file_path);//remember to free if allocated
+    char temp[10];//gave it 10 for now might change it later;
+    int file_cursor, temp_cursor;
+    if(font_file == NULL) return false; //false upon failure to properly initialize font
+
+    file_cursor = 0;
+    temp_cursor = 0;
+
+    //Getting the Height of the font
+    if(font_file[0] != 'H') {
+        free(font_file);
+        return false;
+    }
+    
+    while(font_file[file_cursor] != '\n' && temp_cursor < 9) {//this was before i knew i could use memcpy for this -_-
+        temp[temp_cursor] = font_file[file_cursor];
+        ++file_cursor;
+        ++temp_cursor;
+    }
+    temp[temp_cursor] = '\0';
+    
+    f->letter_height = atoi((temp+2));//skips "H:" and reads number after it -> integer
+    
+    //geting value the Width of each letter
+    for(int i = 0; i < 26; ++i) {
+        
+        ++file_cursor;//we move to next row because after \n
+        temp_cursor = 0; //reset temp ctr
+        
+        if(font_file[file_cursor] != ('a' + i)) {
+            free(font_file);
+            return false;  
+        } 
+        
+        while(font_file[file_cursor] != '\n' && temp_cursor < 9) {
+            temp[temp_cursor] = font_file[file_cursor];
+            ++file_cursor;
+            ++temp_cursor;
+        }
+        temp[temp_cursor] = '\0';
+        f->letters[i].width = atoi(temp+2);
+    }
+
+    
+    //initialize_matrix
+    for(int i = 0; i < 26; ++i) {
+        f->letters[i].matrix = (char**)malloc(sizeof(char*)*(f->letter_height));
+        for(int j = 0; j < f->letter_height; ++j) {
+            f->letters[i].matrix[j] = (char*)malloc(sizeof(char)*(f->letters[i].width + 1));
+        }
+    }
+    
+    file_cursor+=2;//move after the \n\n and be in first row of the ascii art
+    // printf("%c", font_file[file_cursor+8]);
+    for(int i = 0; i < f->letter_height; ++i) {//goes row by row copying each into their letter
+        for(int j = 0; j < 25; ++j) {//takes a part of the line into each letter and repeats for each row
+            memcpy(f->letters[j].matrix[i], font_file+file_cursor, f->letters[j].width);
+            f->letters[j].matrix[i][f->letters[j].width] = '\0';
+            file_cursor+= f->letters[j].width + 2;//we read width bytes so move that many bytes + 2 spaces (distance between letters)
+        }
+        //case of z
+        memcpy(f->letters[25].matrix[i], font_file+file_cursor, f->letters[25].width);//for z
+        f->letters[25].matrix[i][f->letters[25].width] = '\0';
+        file_cursor+= f->letters[25].width + 1;// + z width makes it point at the end of row, at \n so we add 1 to move to next row, we repeat this
+    }
+
+    free(font_file);
+    return true;
+     
+            
+}    
+            
+            
+void close_font(struct Font* f) {
+    if(f == NULL) return;
+
+    for(int i = 0; i < 26; ++i) {//goes through each letter
+        if(f->letters[i].matrix != NULL) {//if the letter matrix is not already NULL (assuming it's pointing to a valid address)
+            for(int j = 0; j < f->letter_height; ++j) {//goes through each row of the matrix freeing it
+                if(f->letters[i].matrix[j] != NULL) {
+                    free(f->letters[i].matrix[j]);
+                    f->letters[i].matrix[j] = NULL; //to not accidently touch this value
+                }
+            }
+            free(f->letters[i].matrix) ;
+            f->letters[i].matrix = NULL;//to not accidently touch this value
+        }
+    }
+
+}
+
+
+void printw_font(struct Font font, char c, int row, int col) {
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+
+    for(int i = 0; i < font.letter_height; ++i) {
+        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
+    }
+}

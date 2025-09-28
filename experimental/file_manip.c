@@ -2,7 +2,8 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <ncurses.h>
+#include <ctype.h>
 
 #define BAD_EXIT -1
 
@@ -17,40 +18,56 @@ struct Font {
 };
 
 
-
-
+char* read_file(const char* path);
 bool init_font(struct Font* f, const char* font_file_path);//give it the adress to fill
 void close_font(struct Font* f);//to free the font later
-char* read_file(const char* path);
+void printw_font(struct Font f, char c, int row, int col);
 
+//MARK: MAIN_START
 int main(int argc, char **argv) {
-    
-    // char buffer[1024];//will act as intermediate bufer
-    // if(argv[1] == NULL) {//meaning no arguemnt after program call
-    //     return BAD_EXIT;
-    // }
+    int rows, cols;
+    initscr();
+    keypad(stdscr, TRUE);
+    noecho();
+    curs_set(0);//hide cursor
+
+    char buffer[1024];//will act as intermediate bufer
+    if(argc < 2) {//meaning no arguemnt after program call
+        curs_set(1);
+        endwin();
+        return BAD_EXIT;
+    }
     
     struct Font oab;
 
+    getmaxyx(stdscr, rows, cols);
 
-    bool success = init_font(&oab, "fonts/oab_font.txt");
+    bool success = init_font(&oab, argv[1]);
     if(success) {
-        printf("\nsuccess\nletter_height: %d\n", oab.letter_height);
+        int row, col;
+        row = 10; 
+        col = 40;
+        char c = 'b';
+        printw_font(oab, c, row, col);
         
 
-        for(int i = 0; i < oab.letter_height; ++i) {
-            printf("%s\n", oab.letters[5].matrix[i]);
-        }
+        close_font(&oab);
     } else {
-        printf("failure\n");
+        mvprintw((rows-1)/2, (cols-8)/2, "Failure!");
     }
+
+    getch();
+    endwin();
+
     return 0;
 }
+//MARK:MAIN_END
 
 
 
 
 
+//MARK:DEFINTIONS
 char* read_file(const char* path) {
     if(path == NULL) return NULL;
     
@@ -168,9 +185,32 @@ bool init_font(struct Font* f, const char* font_file_path) {
 }    
             
             
-         
+void close_font(struct Font* f) {
+    if(f == NULL) return;
 
+    for(int i = 0; i < 26; ++i) {//goes through each letter
+        if(f->letters[i].matrix != NULL) {//if the letter matrix is not already NULL (assuming it's pointing to a valid address)
+            for(int j = 0; j < f->letter_height; ++j) {//goes through each row of the matrix freeing it
+                if(f->letters[i].matrix[j] != NULL) {
+                    free(f->letters[i].matrix[j]);
+                    f->letters[i].matrix[j] = NULL; //to not accidently touch this value
+                }
+            }
+            free(f->letters[i].matrix) ;
+            f->letters[i].matrix = NULL;//to not accidently touch this value
+        }
+    }
 
+}
+
+void printw_font(struct Font font, char c, int row, int col) {
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+
+    for(int i = 0; i < font.letter_height; ++i) {
+        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
+    }
+}
 
 
 //first attempt of read_file
