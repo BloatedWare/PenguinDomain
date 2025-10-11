@@ -117,7 +117,33 @@ bool init_font(struct Font* f, const char* font_file_path) {
             
 }    
             
-            
+
+void printw_font(struct Font font, char c, int row, int col) {
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+
+    for(int i = 0; i < font.letter_height; ++i) {
+        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
+    }
+}
+
+void clearw_font(int row, int col, struct Font font, char c) {
+    //basically a letter takes space in the screen, say a rectangle, we will clear exactly that rectangle
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);//get current ncurses buffer rows and cols
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
+    char letter = tolower(c);
+    if(c < 'a' || c > 'z') return;
+    for(int i = 0; i < font.letter_height; ++i) {
+        for(int j = 0; j < font.letters[c - 'a'].width; ++j) {
+            mvprintw(row+i, col+j, " ");
+        }
+
+    }
+}    
+
+
 void close_font(struct Font* f) {
     if(f == NULL) return;
 
@@ -136,12 +162,3 @@ void close_font(struct Font* f) {
 
 }
 
-
-void printw_font(struct Font font, char c, int row, int col) {
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
-
-    for(int i = 0; i < font.letter_height; ++i) {
-        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
-    }
-}

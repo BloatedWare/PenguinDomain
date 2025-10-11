@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ncurses.h>
 #include <ctype.h>
+#include <unistd.h>
 
 #define BAD_EXIT -1
 
@@ -21,7 +22,8 @@ struct Font {
 char* read_file(const char* path);
 bool init_font(struct Font* f, const char* font_file_path);//give it the adress to fill
 void close_font(struct Font* f);//to free the font later
-void printw_font(struct Font f, char c, int row, int col);
+void printw_font(int row, int col,struct Font font, char c);
+void clearw_font(int row, int col, struct Font font, char c);//acts like clear but only font and letter wise with it's position given as well
 
 //MARK: MAIN_START
 int main(int argc, char **argv) {
@@ -44,12 +46,31 @@ int main(int argc, char **argv) {
 
     bool success = init_font(&oab, argv[1]);
     if(success) {
-        int row, col;
-        row = 10; 
-        col = 40;
-        char c = 'b';
-        printw_font(oab, c, row, col);
+        int row = -1, col = -1;
+        char c, previousLetter='w';//chose w cuz it's the widest
         
+        while(1) {
+            c = tolower(getch());
+
+            if(c >= 'a' && c <= 'z') {
+                //clear old cell
+                clearw_font(row, col, oab, previousLetter);//row and col still hold the old values
+                row = (rows - oab.letter_height)/2;
+                col = (cols - oab.letters[c -'a'].width)/2;
+                printw_font(row, col, oab, c);refresh();
+                previousLetter = c;
+            }
+            
+        }
+
+        // for(int i = 0; i < 26; ++i) {
+        //     c = 'a'+i;
+        //     row = (rows-oab.letter_height)/2; 
+        //     col = (cols - oab.letters[tolower(c) - 'a'].width)/2;
+        //     printw_font(row, col, oab, c);refresh();
+        //     clear();
+        //     sleep(1);
+        // }
 
         close_font(&oab);
     } else {
@@ -187,7 +208,7 @@ bool init_font(struct Font* f, const char* font_file_path) {
             
 void close_font(struct Font* f) {
     if(f == NULL) return;
-
+    //MAKE SURE THE FONT DOESN'T HAVE FREED ARRAYS in the MATRIX, OR ERRORS WILL HAPPEN
     for(int i = 0; i < 26; ++i) {//goes through each letter
         if(f->letters[i].matrix != NULL) {//if the letter matrix is not already NULL (assuming it's pointing to a valid address)
             for(int j = 0; j < f->letter_height; ++j) {//goes through each row of the matrix freeing it
@@ -203,15 +224,33 @@ void close_font(struct Font* f) {
 
 }
 
-void printw_font(struct Font font, char c, int row, int col) {
+void printw_font(int row, int col, struct Font font, char c) {
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
 
+    if(tolower(c) < 'a' || tolower(c) > 'z') return;
     for(int i = 0; i < font.letter_height; ++i) {
         mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
     }
 }
 
+void clearw_font(int row, int col, struct Font font, char c) {
+    //basically a letter takes space in the screen, say a rectangle, we will clear exactly that rectangle
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);//get current ncurses buffer rows and cols
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
+    char letter = tolower(c);
+    if(c < 'a' || c > 'z') return;
+    for(int i = 0; i < font.letter_height; ++i) {
+        for(int j = 0; j < font.letters[c - 'a'].width; ++j) {
+            mvprintw(row+i, col+j, " ");
+        }
+
+    }
+}
 
 //first attempt of read_file
 // char* read_file(const char* path) {
