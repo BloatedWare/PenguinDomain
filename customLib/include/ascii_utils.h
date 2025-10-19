@@ -11,12 +11,12 @@ struct Font {
     } letters[26];//you can declare a struct, and a variable of it's type or a pointer to struct or even an array
 
     int letter_height;
-
+    int space_width;//per font space
 };
 
 char* read_file(const char* path);
 bool init_font(struct Font* f, const char* font_file_path);//give it the adress to fill
-void printw_font(struct Font font, char c, int row, int col);
+void printw_font(int row, int col, struct Font font, char c) ;
 void clearw_font(int row, int col, struct Font font, char c);//acts like clear but only font and letter wise with it's position given as well
 void close_font(struct Font* f);//to free the font later
 

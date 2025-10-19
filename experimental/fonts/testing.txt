@@ -1,0 +1,13 @@
+
+
+       db         888888888ba           888888888ba 
+      d88b        88       "8b          88       "8b
+     d8'`8b       88       ,8P          88       ,8P
+    d8'  `8b      88aaaaaaa8P'          88aaaaaaa8P'
+   d8YaaaaY8b     88"""""""8b,          88"""""""8b,
+  d8""""""""8b    88       `8b          88       `8b
+ d8'        `8b   88       a8P          88       a8P
+d8'          `8b  888888888P"           888888888P" 
+
+spacing bewteen letters is 2 here hmmm
+space ' ' is 10 letters

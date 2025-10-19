@@ -15,7 +15,7 @@ struct Font {
     } letters[26];//you can declare a struct, and a variable of it's type or a pointer to struct or even an array
 
     int letter_height;
-
+    int space_width;//for spaces per font
 };
 
 
@@ -38,39 +38,33 @@ int main(int argc, char **argv) {
         curs_set(1);
         endwin();
         return BAD_EXIT;
-    }
+    } 
     
     struct Font oab;
-
     getmaxyx(stdscr, rows, cols);
 
+
     bool success = init_font(&oab, argv[1]);
+    // bool success = init_font(&oab, "fonts/oab_font.txt");
+
     if(success) {
         int row = -1, col = -1;
-        char c, previousLetter='w';//chose w cuz it's the widest
+        char c, previousLetter;
         
         while(1) {
             c = tolower(getch());
 
-            if(c >= 'a' && c <= 'z') {
+            if(c >= 'a' && c <= 'z' || c == ' ') {
                 //clear old cell
-                clearw_font(row, col, oab, previousLetter);//row and col still hold the old values
+                clearw_font(row, col, oab, previousLetter);//row and col still hold the old values (won't the first time, due to invalid letter)
                 row = (rows - oab.letter_height)/2;
-                col = (cols - oab.letters[c -'a'].width)/2;
+                col = (c == ' ')? (cols - oab.space_width)/2 :(cols - oab.letters[c -'a'].width)/2;
                 printw_font(row, col, oab, c);refresh();
                 previousLetter = c;
             }
             
         }
 
-        // for(int i = 0; i < 26; ++i) {
-        //     c = 'a'+i;
-        //     row = (rows-oab.letter_height)/2; 
-        //     col = (cols - oab.letters[tolower(c) - 'a'].width)/2;
-        //     printw_font(row, col, oab, c);refresh();
-        //     clear();
-        //     sleep(1);
-        // }
 
         close_font(&oab);
     } else {
@@ -172,11 +166,28 @@ bool init_font(struct Font* f, const char* font_file_path) {
             ++file_cursor;
             ++temp_cursor;
         }
+
         temp[temp_cursor] = '\0';
         f->letters[i].width = atoi(temp+2);
     }
 
+
+    ++file_cursor;//we move to next row because after \n
+    temp_cursor = 0; //reset temp ctr
+        
+    if(font_file[file_cursor] != 'S' || font_file[file_cursor+1] != 'W') {//because space width is SW:n
+        free(font_file);
+        return false;  
+    } 
     
+    while(font_file[file_cursor] != '\n' && temp_cursor < 9) {
+        temp[temp_cursor] = font_file[file_cursor];
+        ++file_cursor;
+        ++temp_cursor;
+    }
+     f->space_width = atoi(temp+3);
+    
+
     //initialize_matrix
     for(int i = 0; i < 26; ++i) {
         f->letters[i].matrix = (char**)malloc(sizeof(char*)*(f->letter_height));
@@ -230,6 +241,19 @@ void printw_font(int row, int col, struct Font font, char c) {
     if(row < 0 || row >= rows) return;
     if(col < 0 || col >= cols) return;
 
+    if(tolower(c) == ' ') {//in case it's a space
+
+
+        for(int i = 0; i < font.letter_height; ++i) {
+            for(int j = 0; j < font.space_width; ++j) {
+                mvprintw(row + i, col + j, " ");
+            }
+        }
+
+
+        return;
+    }
+
     if(tolower(c) < 'a' || tolower(c) > 'z') return;
     for(int i = 0; i < font.letter_height; ++i) {
         mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
@@ -243,9 +267,9 @@ void clearw_font(int row, int col, struct Font font, char c) {
     if(row < 0 || row >= rows) return;
     if(col < 0 || col >= cols) return;
     char letter = tolower(c);
-    if(c < 'a' || c > 'z') return;
+    if(letter < 'a' || letter > 'z') return;
     for(int i = 0; i < font.letter_height; ++i) {
-        for(int j = 0; j < font.letters[c - 'a'].width; ++j) {
+        for(int j = 0; j < font.letters[letter - 'a'].width; ++j) {
             mvprintw(row+i, col+j, " ");
         }
 

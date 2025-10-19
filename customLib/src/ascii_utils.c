@@ -118,10 +118,22 @@ bool init_font(struct Font* f, const char* font_file_path) {
 }    
             
 
-void printw_font(struct Font font, char c, int row, int col) {
+void printw_font(int row, int col, struct Font font, char c) {
     int rows, cols;
     getmaxyx(stdscr, rows, cols);
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
 
+    if(tolower(c) == ' ') {//in case it's a space
+        for(int i = 0; i < font.letter_height; ++i) {
+            for(int j = 0; j < font.space_width; ++j) {
+                mvprintw(row + i, col + j, " ");
+            }
+        }
+        return;
+    }
+
+    if(tolower(c) < 'a' || tolower(c) > 'z') return;
     for(int i = 0; i < font.letter_height; ++i) {
         mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
     }
