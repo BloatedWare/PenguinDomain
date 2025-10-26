@@ -16,6 +16,7 @@ struct Font {
 
     int letter_height;
     int space_width;//for spaces per font
+    int letter_spacing;//DUH
 };
 
 
@@ -61,6 +62,11 @@ int main(int argc, char **argv) {
                 col = (c == ' ')? (cols - oab.space_width)/2 :(cols - oab.letters[c -'a'].width)/2;
                 printw_font(row, col, oab, c);refresh();
                 previousLetter = c;
+            }
+
+            if(c == 'x') {
+                move(0, 0);
+                printw("SW= %d, LS= %d", oab.space_width, oab.letter_spacing);
             }
             
         }
@@ -127,6 +133,17 @@ char* read_file(const char* path) {
 }
 
 bool init_font(struct Font* f, const char* font_file_path) {
+    char* keywords[] = {"SPACE_WIDTH", "LETTER_SPACING"};
+    char keywords_size = sizeof(keywords)/sizeof(keywords[0]);
+
+    int* font_keyword_ptrs[] = {&f->space_width, &f->letter_spacing};
+    //size will be the same as number of keywords
+    /*
+    To explain this, i made this, so i can easily add and remove keywords, and make it
+    easily scalable, just add new keyword, store address of part to store value of 
+    keyword (if found) and boom
+    */
+
     char* font_file = read_file(font_file_path);//remember to free if allocated
     char temp[10];//gave it 10 for now might change it later;
     int file_cursor, temp_cursor;
@@ -175,17 +192,47 @@ bool init_font(struct Font* f, const char* font_file_path) {
     ++file_cursor;//we move to next row because after \n
     temp_cursor = 0; //reset temp ctr
         
-    if(font_file[file_cursor] != 'S' || font_file[file_cursor+1] != 'W') {//because space width is SW:n
-        free(font_file);
-        return false;  
-    } 
-    
-    while(font_file[file_cursor] != '\n' && temp_cursor < 9) {
-        temp[temp_cursor] = font_file[file_cursor];
+    for (int i = 0; i < keywords_size; ++i) {
+        int keyword_size = strlen(keywords[i]);
+        for (int keyword_cursor = 0; keyword_cursor < keyword_size; ++keyword_cursor) {
+            if(font_file[file_cursor] == keywords[i][keyword_cursor]) {
+                file_cursor++;
+                continue;
+            } 
+            //case where keywords don't match the words in the file
+            goto failed_to_init_font;//i made it so that it would go to this part
+            //cuz i m too unbothered to keep repeating the same section
+
+        }
+        //Processing is only reach if keyword matches
+        if(font_file[file_cursor] != ':') goto failed_to_init_font;
         ++file_cursor;
-        ++temp_cursor;
+
+        temp_cursor = 0;
+
+        while(font_file[file_cursor] != '\n') {
+            temp[temp_cursor] = font_file[file_cursor];
+            ++temp_cursor;
+            ++file_cursor; 
+        }
+        temp[temp_cursor] = '\0';
+        *font_keyword_ptrs[i] = atoi(temp);
+
+        //move on to next keyword
+        ++file_cursor;//move on to next line (after \n)
     }
-     f->space_width = atoi(temp+3);
+
+    // if(font_file[file_cursor] != 'S' || font_file[file_cursor+1] != 'W') {//because space width is SW:n
+    //     free(font_file);
+    //     return false;  
+    // } 
+    
+    // while(font_file[file_cursor] != '\n' && temp_cursor < 9) {
+    //     temp[temp_cursor] = font_file[file_cursor];
+    //     ++file_cursor;
+    //     ++temp_cursor;
+    // }
+    //  f->space_width = atoi(temp+3);
     
 
     //initialize_matrix
@@ -196,7 +243,7 @@ bool init_font(struct Font* f, const char* font_file_path) {
         }
     }
     
-    file_cursor+=2;//move after the \n\n and be in first row of the ascii art
+    ++file_cursor;//we are already at lie JUST before the first row of letters so +1
     // printf("%c", font_file[file_cursor+8]);
     for(int i = 0; i < f->letter_height; ++i) {//goes row by row copying each into their letter
         for(int j = 0; j < 25; ++j) {//takes a part of the line into each letter and repeats for each row
@@ -212,7 +259,10 @@ bool init_font(struct Font* f, const char* font_file_path) {
 
     free(font_file);
     return true;
-     
+    
+    failed_to_init_font:
+    free(font_file);
+    return false;
             
 }    
             

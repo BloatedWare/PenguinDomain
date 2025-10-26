@@ -1,4 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
 #include "ascii_utils.h"
 
 char* read_file(const char* path) {
@@ -45,6 +48,17 @@ char* read_file(const char* path) {
 }
 
 bool init_font(struct Font* f, const char* font_file_path) {
+    char* keywords[] = {"SPACE_WIDTH", "LETTER_SPACING"};
+    char keywords_size = sizeof(keywords)/sizeof(keywords[0]);
+
+    int* font_keyword_ptrs[] = {&f->space_width, &f->letter_spacing};
+    //size will be the same as number of keywords
+    /*
+    To explain this, i made this, so i can easily add and remove keywords, and make it
+    easily scalable, just add new keyword, store address of part to store value of 
+    keyword (if found) and boom
+    */
+
     char* font_file = read_file(font_file_path);//remember to free if allocated
     char temp[10];//gave it 10 for now might change it later;
     int file_cursor, temp_cursor;
@@ -84,11 +98,58 @@ bool init_font(struct Font* f, const char* font_file_path) {
             ++file_cursor;
             ++temp_cursor;
         }
+
         temp[temp_cursor] = '\0';
         f->letters[i].width = atoi(temp+2);
     }
 
+
+    ++file_cursor;//we move to next row because after \n
+    temp_cursor = 0; //reset temp ctr
+        
+    for (int i = 0; i < keywords_size; ++i) {
+        int keyword_size = strlen(keywords[i]);
+        for (int keyword_cursor = 0; keyword_cursor < keyword_size; ++keyword_cursor) {
+            if(font_file[file_cursor] == keywords[i][keyword_cursor]) {
+                file_cursor++;
+                continue;
+            } 
+            //case where keywords don't match the words in the file
+            goto failed_to_init_font;//i made it so that it would go to this part
+            //cuz i m too unbothered to keep repeating the same section
+
+        }
+        //Processing is only reach if keyword matches
+        if(font_file[file_cursor] != ':') goto failed_to_init_font;
+        ++file_cursor;
+
+        temp_cursor = 0;
+
+        while(font_file[file_cursor] != '\n') {
+            temp[temp_cursor] = font_file[file_cursor];
+            ++temp_cursor;
+            ++file_cursor; 
+        }
+        temp[temp_cursor] = '\0';
+        *font_keyword_ptrs[i] = atoi(temp);
+
+        //move on to next keyword
+        ++file_cursor;//move on to next line (after \n)
+    }
+
+    // if(font_file[file_cursor] != 'S' || font_file[file_cursor+1] != 'W') {//because space width is SW:n
+    //     free(font_file);
+    //     return false;  
+    // } 
     
+    // while(font_file[file_cursor] != '\n' && temp_cursor < 9) {
+    //     temp[temp_cursor] = font_file[file_cursor];
+    //     ++file_cursor;
+    //     ++temp_cursor;
+    // }
+    //  f->space_width = atoi(temp+3);
+    
+
     //initialize_matrix
     for(int i = 0; i < 26; ++i) {
         f->letters[i].matrix = (char**)malloc(sizeof(char*)*(f->letter_height));
@@ -97,7 +158,7 @@ bool init_font(struct Font* f, const char* font_file_path) {
         }
     }
     
-    file_cursor+=2;//move after the \n\n and be in first row of the ascii art
+    ++file_cursor;//we are already at lie JUST before the first row of letters so +1
     // printf("%c", font_file[file_cursor+8]);
     for(int i = 0; i < f->letter_height; ++i) {//goes row by row copying each into their letter
         for(int j = 0; j < 25; ++j) {//takes a part of the line into each letter and repeats for each row
@@ -113,52 +174,17 @@ bool init_font(struct Font* f, const char* font_file_path) {
 
     free(font_file);
     return true;
-     
+    
+    failed_to_init_font:
+    free(font_file);
+    return false;
             
 }    
             
-
-void printw_font(int row, int col, struct Font font, char c) {
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);
-    if(row < 0 || row >= rows) return;
-    if(col < 0 || col >= cols) return;
-
-    if(tolower(c) == ' ') {//in case it's a space
-        for(int i = 0; i < font.letter_height; ++i) {
-            for(int j = 0; j < font.space_width; ++j) {
-                mvprintw(row + i, col + j, " ");
-            }
-        }
-        return;
-    }
-
-    if(tolower(c) < 'a' || tolower(c) > 'z') return;
-    for(int i = 0; i < font.letter_height; ++i) {
-        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
-    }
-}
-
-void clearw_font(int row, int col, struct Font font, char c) {
-    //basically a letter takes space in the screen, say a rectangle, we will clear exactly that rectangle
-    int rows, cols;
-    getmaxyx(stdscr, rows, cols);//get current ncurses buffer rows and cols
-    if(row < 0 || row >= rows) return;
-    if(col < 0 || col >= cols) return;
-    char letter = tolower(c);
-    if(c < 'a' || c > 'z') return;
-    for(int i = 0; i < font.letter_height; ++i) {
-        for(int j = 0; j < font.letters[c - 'a'].width; ++j) {
-            mvprintw(row+i, col+j, " ");
-        }
-
-    }
-}    
-
-
+            
 void close_font(struct Font* f) {
     if(f == NULL) return;
-
+    //MAKE SURE THE FONT DOESN'T HAVE FREED ARRAYS in the MATRIX, OR ERRORS WILL HAPPEN
     for(int i = 0; i < 26; ++i) {//goes through each letter
         if(f->letters[i].matrix != NULL) {//if the letter matrix is not already NULL (assuming it's pointing to a valid address)
             for(int j = 0; j < f->letter_height; ++j) {//goes through each row of the matrix freeing it
@@ -174,3 +200,43 @@ void close_font(struct Font* f) {
 
 }
 
+void putcharw_font(int row, int col, struct Font font, char c) {
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
+
+    if(tolower(c) == ' ') {//in case it's a space
+
+
+        for(int i = 0; i < font.letter_height; ++i) {
+            for(int j = 0; j < font.space_width; ++j) {
+                mvprintw(row + i, col + j, " ");
+            }
+        }
+
+
+        return;
+    }
+
+    if(tolower(c) < 'a' || tolower(c) > 'z') return;
+    for(int i = 0; i < font.letter_height; ++i) {
+        mvprintw(row + i, col,"%s",font.letters[tolower(c) - 'a'].matrix[i]);
+    }
+}
+
+void clearcharw_font(int row, int col, struct Font font, char c) {
+    //basically a letter takes space in the screen, say a rectangle, we will clear exactly that rectangle
+    int rows, cols;
+    getmaxyx(stdscr, rows, cols);//get current ncurses buffer rows and cols
+    if(row < 0 || row >= rows) return;
+    if(col < 0 || col >= cols) return;
+    char letter = tolower(c);
+    if(letter < 'a' || letter > 'z') return;
+    for(int i = 0; i < font.letter_height; ++i) {
+        for(int j = 0; j < font.letters[letter - 'a'].width; ++j) {
+            mvprintw(row+i, col+j, " ");
+        }
+
+    }
+}
