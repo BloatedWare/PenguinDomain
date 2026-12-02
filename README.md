@@ -20,3 +20,4 @@ anyway:
 still trying to learn how to structure my game and stuff and trying to use enums more for more 
 readability, using structs more and thinking about future features to add ahead of time so I can 
 easily update the game till i finally finish it.
+# I don't even know this project
